@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>i3D Design Intelligence — Parametric Design Brain</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060608;--s1:#0d0d10;--s2:#131318;--s3:#1a1a20;--bd:#22222a;--bd2:#333340;
+  --g:#c9a84c;--g2:#e8c96a;--gd:#7a6530;--gx:#c9a84c14;
+  --tx:#eeeae0;--muted:#888890;--dim:#3a3a45;
+  --green:#4caf7a;--red:#cf6679;--blue:#6495c4;--amber:#e0a855;
+  --teal:#4aaa9a;--violet:#9b7bb8;--sky:#60aad8;
+  /* Engine colors */
+  --c1:#e8883a; /* Climate - solar orange */
+  --c2:#4caf7a; /* Landscape - green */
+  --c3:#60aad8; /* Water - blue */
+  --c4:#9b7bb8; /* Sustainability - violet */
+  --c5:#c9a84c; /* Form - gold */
+  --mn:'JetBrains Mono',monospace;
+  --serif:'Cormorant Garamond',serif;
+  --sans:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100vh;font-size:14px;line-height:1.5;overflow-x:hidden}
+input,select,textarea{font-family:var(--sans);background:var(--s1);border:1px solid var(--bd);color:var(--tx);padding:9px 12px;border-radius:6px;font-size:13px;outline:none;width:100%;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--g)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=range]{-webkit-appearance:none;height:3px;border-radius:2px;background:var(--bd);outline:none;padding:0;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--g);cursor:pointer}
+select{cursor:pointer}select option{background:#131318}
+button{font-family:var(--sans);cursor:pointer;transition:all .15s}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+
+/* ── TOPBAR ── */
+#topbar{
+  position:sticky;top:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:60px;
+  background:rgba(6,6,8,0.97);border-bottom:1px solid var(--bd);
+  backdrop-filter:blur(12px);
+}
+.logo-wrap{display:flex;align-items:center;gap:14px}
+.logo-gem{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,var(--g),#a67c2e);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mn);font-size:11px;font-weight:700;color:#000;letter-spacing:-0.5px;
+  flex-shrink:0;
+}
+.logo-title{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--tx);letter-spacing:0.02em}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase;margin-top:1px}
+.top-eng{display:flex;gap:6px}
+.teb{
+  padding:5px 12px;border-radius:4px;font-size:9px;font-weight:600;
+  letter-spacing:0.12em;text-transform:uppercase;border:1px solid;
+  background:transparent;
+}
+.btn-print{background:transparent;border:1px solid var(--bd);color:var(--muted);padding:7px 14px;border-radius:5px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase}
+.btn-print:hover{border-color:var(--g);color:var(--g)}
+
+/* ── TABS ── */
+#tabbar{
+  display:flex;background:var(--s1);border-bottom:1px solid var(--bd);
+  padding:0 28px;overflow-x:auto;position:sticky;top:60px;z-index:100;
+}
+.tab{
+  background:transparent;border:none;border-bottom:2px solid transparent;
+  color:var(--muted);padding:15px 20px;font-size:9px;font-weight:600;
+  letter-spacing:0.14em;text-transform:uppercase;white-space:nowrap;transition:all .15s;
+  display:flex;align-items:center;gap:6px;
+}
+.tab.active{border-bottom-color:var(--g);font-weight:700}
+.tab:hover:not(.active){color:var(--tx)}
+.tab-dot{width:6px;height:6px;border-radius:50%}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── CONTENT ── */
+#content{padding:28px;max-width:1280px;margin:0 auto}
+
+/* ── CARDS & LAYOUT ── */
+.card{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-bottom:14px}
+.card.accent-c1{border-color:#e8883a30;background:linear-gradient(135deg,#e8883a08,transparent)}
+.card.accent-c2{border-color:#4caf7a30;background:linear-gradient(135deg,#4caf7a08,transparent)}
+.card.accent-c3{border-color:#60aad830;background:linear-gradient(135deg,#60aad808,transparent)}
+.card.accent-c4{border-color:#9b7bb830;background:linear-gradient(135deg,#9b7bb808,transparent)}
+.card.accent-c5{border-color:#c9a84c30;background:linear-gradient(135deg,#c9a84c08,transparent)}
+.card.dark{background:var(--s1)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.gv{display:flex;flex-direction:column;gap:14px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sh-l{display:flex;align-items:center;gap:10px}
+.sh-bar{width:3px;height:18px;border-radius:2px}
+.sh-title{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;font-weight:700}
+.lbl{font-size:10px;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:5px;font-weight:500}
+.fld{display:flex;flex-direction:column}
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:13px 16px;flex:1;min-width:120px}
+.stat-lbl{font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:5px}
+.stat-val{font-size:18px;font-weight:700;font-family:var(--mn)}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.info{background:#c9a84c0c;border:1px solid var(--gd);border-left:3px solid var(--g);border-radius:6px;padding:12px 16px;font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:16px}
+.info strong{color:var(--g)}
+.btn{background:transparent;border:1px solid var(--gd);color:var(--g);padding:8px 16px;border-radius:5px;font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase}
+.btn:hover{background:#c9a84c15;border-color:var(--g)}
+.btn-gold{background:linear-gradient(135deg,#c9a84c,#a67c2e);border:none;color:#000;padding:11px 26px;border-radius:6px;font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase}
+.btn-gold:hover{opacity:0.9;transform:translateY(-1px)}
+.badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:0.08em;padding:2px 8px;border-radius:10px;text-transform:uppercase}
+.badge-g{background:#4caf7a18;color:var(--green);border:1px solid #4caf7a30}
+.badge-a{background:#e0a85518;color:var(--amber);border:1px solid #e0a85530}
+.badge-r{background:#cf667918;color:var(--red);border:1px solid #cf667930}
+.badge-b{background:#6495c418;color:var(--blue);border:1px solid #6495c430}
+.badge-v{background:#9b7bb818;color:var(--violet);border:1px solid #9b7bb830}
+.strategy-card{
+  background:var(--s3);border:1px solid var(--bd);border-radius:8px;
+  padding:14px 16px;display:flex;align-items:flex-start;gap:12px;
+}
+.strategy-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.strategy-title{font-size:12px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.strategy-desc{font-size:11px;color:var(--muted);line-height:1.6}
+.rule-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff06}
+.rule-if{font-family:var(--mn);font-size:10px;color:var(--amber);background:#e0a85510;padding:2px 7px;border-radius:3px;flex-shrink:0;margin-top:2px}
+.rule-then{font-size:11px;color:var(--muted);line-height:1.5}
+.rule-then strong{color:var(--tx)}
+/* SVG diagrams */
+svg{display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{padding:7px 10px;text-align:left;font-size:9px;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--bd);font-weight:500}
+.tbl th.r{text-align:right}
+.tbl td{padding:6px 10px;border-bottom:1px solid #ffffff05;vertical-align:middle}
+.tbl td.r{text-align:right;font-family:var(--mn)}
+.tbl tbody tr:hover td{background:#ffffff03}
+/* Progress bar */
+.prog-wrap{height:6px;background:var(--s3);border-radius:3px;overflow:hidden;margin-top:6px}
+.prog-bar{height:100%;border-radius:3px;transition:width 1s ease}
+/* Orientation compass */
+.compass-wrap{display:flex;flex-direction:column;align-items:center;padding:20px}
+/* Tree card */
+.tree-card{background:var(--s3);border:1px solid var(--bd);border-radius:8px;padding:14px;cursor:pointer;transition:all .15s}
+.tree-card:hover{border-color:var(--c2);background:#4caf7a08}
+.tree-card.selected{border-color:var(--c2);background:#4caf7a12}
+.tree-name{font-size:13px;font-weight:600;color:var(--tx)}
+.tree-latin{font-size:10px;color:var(--muted);font-style:italic}
+/* Score ring */
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;margin:0 auto}
+/* Hydro system */
+.sys-card{background:var(--s3);border:1px solid var(--bd);border-radius:8px;padding:16px;cursor:pointer;transition:all .15s}
+.sys-card:hover,.sys-card.active{border-color:var(--c3)}
+.sys-card.active{background:#60aad808}
+/* Report card */
+.report-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff06}
+.report-label{font-size:12px;color:var(--muted)}
+.report-val{font-size:14px;font-weight:700;font-family:var(--mn)}
+
+/* ── ENGINE HEADER ── */
+.eng-hdr{
+  display:flex;align-items:center;gap:16px;
+  padding:20px 24px;border-radius:12px;margin-bottom:20px;
+  border:1px solid;
+}
+.eng-hdr-icon{font-size:28px}
+.eng-hdr-title{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:0.02em}
+.eng-hdr-sub{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;opacity:0.7}
+.e1hdr{background:linear-gradient(135deg,#e8883a0f,transparent);border-color:#e8883a35;color:var(--c1)}
+.e2hdr{background:linear-gradient(135deg,#4caf7a0f,transparent);border-color:#4caf7a35;color:var(--c2)}
+.e3hdr{background:linear-gradient(135deg,#60aad80f,transparent);border-color:#60aad835;color:var(--c3)}
+.e4hdr{background:linear-gradient(135deg,#9b7bb80f,transparent);border-color:#9b7bb835;color:var(--c4)}
+.e5hdr{background:linear-gradient(135deg,#c9a84c0f,transparent);border-color:#c9a84c35;color:var(--c5)}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo-wrap">
+    <div class="logo-gem">i3D</div>
+    <div>
+      <div class="logo-title">Design Intelligence</div>
+      <div class="logo-sub">Parametric Design Brain — i3D Studio, Coimbatore</div>
+    </div>
+  </div>
+  <div class="top-eng">
+    <span class="teb" style="color:var(--c1);border-color:#e8883a40">🌞 Climate</span>
+    <span class="teb" style="color:var(--c2);border-color:#4caf7a40">🌿 Landscape</span>
+    <span class="teb" style="color:var(--c3);border-color:#60aad840">💧 Water</span>
+    <span class="teb" style="color:var(--c4);border-color:#9b7bb840">♻ Sustain</span>
+    <span class="teb" style="color:var(--c5);border-color:#c9a84c40">◈ Form</span>
+  </div>
+  <button class="btn-print" onclick="doPrint()">🖨 Export Report</button>
+</div>
+
+<div id="tabbar">
+  <button class="tab active" data-tab="climate">
+    <span class="tab-dot" style="background:var(--c1)"></span>Climate Intelligence
+  </button>
+  <button class="tab" data-tab="landscape">
+    <span class="tab-dot" style="background:var(--c2)"></span>Landscape Engine
+  </button>
+  <button class="tab" data-tab="water">
+    <span class="tab-dot" style="background:var(--c3)"></span>Water + Food
+  </button>
+  <button class="tab" data-tab="sustain">
+    <span class="tab-dot" style="background:var(--c4)"></span>Sustainability
+  </button>
+  <button class="tab" data-tab="form">
+    <span class="tab-dot" style="background:var(--c5)"></span>Form Generator
+  </button>
+  <button class="tab" data-tab="epw">
+    <span class="tab-dot" style="background:var(--muted)"></span>EPW Data Guide
+  </button>
+</div>
+
+<div id="content">
+
+<!-- ═══════════════════════════════════════
+     ENGINE 1 — CLIMATE INTELLIGENCE
+═══════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-climate">
+  <div class="eng-hdr e1hdr">
+    <div class="eng-hdr-icon">🌞</div>
+    <div>
+      <div class="eng-hdr-title">Climate Intelligence Engine</div>
+      <div class="eng-hdr-sub">Sun · Wind · Humidity · Thermal Comfort → Building Orientation + Passive Strategies</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c1)"></div><div class="sh-title" style="color:var(--c1)">Location & Climate Data</div></div></div>
+      <div class="gv">
+        <div class="fld"><span class="lbl">Select City</span>
+          <select id="cl-city" onchange="loadCity()">
+            <option value="coimbatore">Coimbatore</option>
+            <option value="chennai">Chennai</option>
+            <option value="madurai">Madurai</option>
+            <option value="trichy">Trichy</option>
+            <option value="bangalore">Bangalore</option>
+            <option value="mumbai">Mumbai</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Latitude</span><input id="cl-lat" type="number" value="11.0" step="0.1" oninput="climateCalc()"></div>
+          <div class="fld"><span class="lbl">Longitude</span><input id="cl-lon" type="number" value="76.9" step="0.1" oninput="climateCalc()"></div>
+        </div>
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Avg Temp (°C)</span><input id="cl-temp" type="number" value="27" oninput="climateCalc()"></div>
+          <div class="fld"><span class="lbl">Max Temp (°C)</span><input id="cl-tmax" type="number" value="36" oninput="climateCalc()"></div>
+        </div>
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Avg Humidity (%)</span><input id="cl-hum" type="number" value="68" oninput="climateCalc()"></div>
+          <div class="fld"><span class="lbl">Wind Speed (m/s)</span><input id="cl-wind" type="number" value="3.2" step="0.1" oninput="climateCalc()"></div>
+        </div>
+        <div class="fld"><span class="lbl">Prevailing Wind Direction</span>
+          <select id="cl-winddir" onchange="climateCalc()">
+            <option value="SW">SW — South-West (Coimbatore typical)</option>
+            <option value="NE">NE — North-East</option>
+            <option value="S">S — South</option>
+            <option value="SE">SE — South-East</option>
+            <option value="W">W — West</option>
+            <option value="N">N — North</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Annual Rainfall (mm)</span><input id="cl-rain" type="number" value="660" oninput="climateCalc()"></div>
+          <div class="fld"><span class="lbl">Solar Radiation (kWh/m²/day)</span><input id="cl-solar" type="number" value="5.8" step="0.1" oninput="climateCalc()"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gv">
+      <!-- Sun Path Diagram -->
+      <div class="card accent-c1">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c1)"></div><div class="sh-title" style="color:var(--c1)">Sun Path Diagram</div></div></div>
+        <div style="display:flex;justify-content:center">
+          <canvas id="sun-path-canvas" width="280" height="220"></canvas>
+        </div>
+        <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:6px" id="sun-path-label">South-facing arc shows maximum exposure</div>
+      </div>
+
+      <!-- Wind Rose -->
+      <div class="card accent-c1">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--sky)"></div><div class="sh-title" style="color:var(--sky)">Wind Rose</div></div></div>
+        <div style="display:flex;justify-content:center">
+          <canvas id="wind-rose-canvas" width="240" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="stat-row" id="cl-stats"></div>
+
+  <!-- Passive Strategies -->
+  <div class="grid2">
+    <div class="card">
+      <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--amber)"></div><div class="sh-title" style="color:var(--amber)">IF → THEN Logic Rules</div></div></div>
+      <div id="cl-rules"></div>
+    </div>
+    <div class="card">
+      <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c1)"></div><div class="sh-title" style="color:var(--c1)">Design Recommendations</div></div></div>
+      <div id="cl-recs"></div>
+    </div>
+  </div>
+
+  <!-- Output Sheet -->
+  <div class="card accent-c1">
+    <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c1)"></div><div class="sh-title" style="color:var(--c1)">Climate Output Sheet</div></div></div>
+    <div class="grid3" id="cl-output"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ENGINE 2 — LANDSCAPE
+═══════════════════════════════════════ -->
+<div class="tab-panel" id="tab-landscape">
+  <div class="eng-hdr e2hdr">
+    <div class="eng-hdr-icon">🌿</div>
+    <div>
+      <div class="eng-hdr-title">Landscape & Microclimate Engine</div>
+      <div class="eng-hdr-sub">Tree Selection · Canopy Planning · Root Exclusion Zones · Shade Impact</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c2)"></div><div class="sh-title" style="color:var(--c2)">Site Parameters</div></div></div>
+      <div class="gv">
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Plot Width (m)</span><input id="ls-w" type="number" value="15" oninput="landscapeCalc()"></div>
+          <div class="fld"><span class="lbl">Plot Depth (m)</span><input id="ls-d" type="number" value="20" oninput="landscapeCalc()"></div>
+        </div>
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Min Foundation Setback (m)</span><input id="ls-setback" type="number" value="3" oninput="landscapeCalc()"></div>
+          <div class="fld"><span class="lbl">Plot Area (sqm)</span><input id="ls-area" type="number" value="300" oninput="landscapeCalc()"></div>
+        </div>
+        <div class="fld"><span class="lbl">Primary Heat Problem Side</span>
+          <select id="ls-heat" onchange="landscapeCalc()">
+            <option value="W">West — Afternoon sun heat</option>
+            <option value="SW">South-West — Strong thermal gain</option>
+            <option value="S">South — High solar angle</option>
+            <option value="E">East — Morning sun</option>
+            <option value="N">North — Minimal sun</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Soil Type</span>
+          <select id="ls-soil" onchange="landscapeCalc()">
+            <option value="red">Red Laterite (Coimbatore typical)</option>
+            <option value="black">Black Cotton Soil</option>
+            <option value="sandy">Sandy Loam</option>
+            <option value="clay">Clay Soil</option>
+            <option value="alluvial">Alluvial</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Water Availability</span>
+          <select id="ls-water" onchange="landscapeCalc()">
+            <option value="high">High — Borewell / Municipal</option>
+            <option value="medium" selected>Medium — Seasonal + Borewell</option>
+            <option value="low">Low — Seasonal only</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Purpose</span>
+          <select id="ls-purpose" onchange="landscapeCalc()">
+            <option value="shade">Shade + Cooling</option>
+            <option value="boundary">Boundary + Privacy</option>
+            <option value="ornamental">Ornamental</option>
+            <option value="mixed">Mixed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="gv">
+      <div class="card accent-c2">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c2)"></div><div class="sh-title" style="color:var(--c2)">Plot Layout — Tree Zones</div></div></div>
+        <canvas id="plot-canvas" width="280" height="220"></canvas>
+        <div style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.6" id="plot-legend"></div>
+      </div>
+      <div class="stat-row" id="ls-stats"></div>
+    </div>
+  </div>
+
+  <!-- Tree Database -->
+  <div class="card">
+    <div class="sh">
+      <div class="sh-l"><div class="sh-bar" style="background:var(--c2)"></div><div class="sh-title" style="color:var(--c2)">Recommended Trees — Filtered for Your Site</div></div>
+      <div style="font-size:11px;color:var(--muted)" id="ls-filter-info"></div>
+    </div>
+    <div id="tree-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px"></div>
+  </div>
+
+  <!-- Logic Rules -->
+  <div class="card dark">
+    <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--amber)"></div><div class="sh-title" style="color:var(--amber)">Landscape Logic Rules</div></div></div>
+    <div id="ls-rules"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ENGINE 3 — WATER + FOOD
+═══════════════════════════════════════ -->
+<div class="tab-panel" id="tab-water">
+  <div class="eng-hdr e3hdr">
+    <div class="eng-hdr-icon">💧</div>
+    <div>
+      <div class="eng-hdr-title">Water + Food Engine</div>
+      <div class="eng-hdr-sub">Rainwater Harvesting · Greywater Recycling · Hydroponics · Aquaponics</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c3)"></div><div class="sh-title" style="color:var(--c3)">Water Parameters</div></div></div>
+      <div class="gv">
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Roof Area (sqm)</span><input id="wt-roof" type="number" value="120" oninput="waterCalc()"></div>
+          <div class="fld"><span class="lbl">Annual Rainfall (mm)</span><input id="wt-rain" type="number" value="660" oninput="waterCalc()"></div>
+        </div>
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Occupants</span><input id="wt-occ" type="number" value="5" oninput="waterCalc()"></div>
+          <div class="fld"><span class="lbl">Daily Use/Person (L)</span><input id="wt-daily" type="number" value="150" oninput="waterCalc()"></div>
+        </div>
+        <div class="fld"><span class="lbl">Runoff Coefficient</span>
+          <select id="wt-runoff" onchange="waterCalc()">
+            <option value="0.85">RCC Roof — 0.85</option>
+            <option value="0.75">Terrace Garden — 0.75</option>
+            <option value="0.65">Green Roof — 0.65</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Storage Tank Capacity (L)</span><input id="wt-tank" type="number" value="10000" oninput="waterCalc()"></div>
+        <div class="fld"><span class="lbl">Greywater Sources</span>
+          <select id="wt-grey" onchange="waterCalc()">
+            <option value="0.3">Sink + Shower only (30%)</option>
+            <option value="0.45" selected>+ Laundry (45%)</option>
+            <option value="0.6">Full system (60%)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="gv">
+      <div class="stat-row" id="wt-stats" style="flex-direction:column"></div>
+      <div class="card accent-c3" id="wt-system-diagram">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c3)"></div><div class="sh-title" style="color:var(--c3)">Water Cycle Diagram</div></div></div>
+        <canvas id="water-cycle-canvas" width="280" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hydroponics Section -->
+  <div class="card">
+    <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--teal)"></div><div class="sh-title" style="color:var(--teal)">Hydroponics + Aquaponics System Selector</div></div></div>
+    <div class="grid2" style="margin-bottom:16px">
+      <div class="gv">
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Available Area (sqm)</span><input id="hy-area" type="number" value="20" oninput="hydroCalc()"></div>
+          <div class="fld"><span class="lbl">Sunlight Hours/day</span><input id="hy-sun" type="number" value="6" oninput="hydroCalc()"></div>
+        </div>
+        <div class="fld"><span class="lbl">Location in Building</span>
+          <select id="hy-loc" onchange="hydroCalc()">
+            <option value="terrace">Terrace / Rooftop</option>
+            <option value="balcony">Balcony</option>
+            <option value="vertical">Vertical Wall</option>
+            <option value="courtyard">Courtyard</option>
+            <option value="indoor">Indoor with Grow Lights</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">System Preference</span>
+          <select id="hy-pref" onchange="hydroCalc()">
+            <option value="any">Best Recommendation</option>
+            <option value="nft">NFT — Nutrient Film Technique</option>
+            <option value="dwc">DWC — Deep Water Culture</option>
+            <option value="media">Media Bed</option>
+            <option value="aqua">Aquaponics (Fish + Plants)</option>
+          </select>
+        </div>
+      </div>
+      <div id="hydro-output" class="card dark" style="margin:0"></div>
+    </div>
+    <div id="crop-matrix"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ENGINE 4 — SUSTAINABILITY
+═══════════════════════════════════════ -->
+<div class="tab-panel" id="tab-sustain">
+  <div class="eng-hdr e4hdr">
+    <div class="eng-hdr-icon">♻</div>
+    <div>
+      <div class="eng-hdr-title">Sustainability & Performance Engine</div>
+      <div class="eng-hdr-sub">Energy · Water · Carbon · GRIHA / IGBC / LEED Rating Eligibility</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c4)"></div><div class="sh-title" style="color:var(--c4)">Building Parameters</div></div></div>
+      <div class="gv">
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Built-up Area (sqm)</span><input id="su-area" type="number" value="250" oninput="sustainCalc()"></div>
+          <div class="fld"><span class="lbl">Floors</span><input id="su-floors" type="number" value="2" oninput="sustainCalc()"></div>
+        </div>
+        <div class="fld"><span class="lbl">Building Type</span>
+          <select id="su-type" onchange="sustainCalc()">
+            <option value="residential">Residential</option>
+            <option value="commercial">Commercial</option>
+            <option value="institutional">Institutional</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Wall Material</span>
+          <select id="su-wall" onchange="sustainCalc()">
+            <option value="brick">Red Brick — Standard</option>
+            <option value="aac">AAC Block — Low Carbon</option>
+            <option value="flyash">Fly Ash Brick — Eco</option>
+            <option value="rammed">Rammed Earth — Very Low Carbon</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Roof Type</span>
+          <select id="su-roof" onchange="sustainCalc()">
+            <option value="rcc">RCC Flat — Standard</option>
+            <option value="cool">Cool Roof — Reflective coating</option>
+            <option value="green">Green Roof — Planted</option>
+            <option value="solar">Solar PV Roof</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Solar Panel Area (sqm)</span><input id="su-solar" type="number" value="40" oninput="sustainCalc()"></div>
+        <div class="fld"><span class="lbl">Rainwater Harvesting</span>
+          <select id="su-rwh" onchange="sustainCalc()">
+            <option value="none">None</option>
+            <option value="basic">Basic — Tank only</option>
+            <option value="full" selected>Full — Tank + Recharge pit</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Greywater Recycling</span>
+          <select id="su-grey" onchange="sustainCalc()">
+            <option value="none">None</option>
+            <option value="partial">Partial — Garden use</option>
+            <option value="full" selected>Full — Toilet flushing + Garden</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Passive Design Measures</span>
+          <select id="su-passive" onchange="sustainCalc()">
+            <option value="none">None applied</option>
+            <option value="some">Some — Shading + orientation</option>
+            <option value="full" selected>Full — All passive strategies</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="gv">
+      <!-- Score ring -->
+      <div class="card accent-c4" style="text-align:center">
+        <div class="sh" style="justify-content:center"><div class="sh-l"><div class="sh-bar" style="background:var(--c4)"></div><div class="sh-title" style="color:var(--c4)">Sustainability Score</div></div></div>
+        <canvas id="sustain-ring" width="200" height="200" style="margin:0 auto 10px"></canvas>
+        <div id="sustain-score-label" style="font-size:13px;color:var(--c4);font-weight:600;margin-bottom:12px"></div>
+        <div id="rating-badges" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"></div>
+      </div>
+      <div class="stat-row" id="su-stats"></div>
+    </div>
+  </div>
+
+  <!-- Detailed scores -->
+  <div class="card">
+    <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c4)"></div><div class="sh-title" style="color:var(--c4)">Performance Breakdown</div></div></div>
+    <div id="su-breakdown"></div>
+  </div>
+
+  <!-- Green building frameworks -->
+  <div class="card dark">
+    <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--violet)"></div><div class="sh-title" style="color:var(--violet)">Green Rating Frameworks — India + Global</div></div></div>
+    <div class="grid3" id="su-frameworks"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ENGINE 5 — FORM GENERATOR
+═══════════════════════════════════════ -->
+<div class="tab-panel" id="tab-form">
+  <div class="eng-hdr e5hdr">
+    <div class="eng-hdr-icon">◈</div>
+    <div>
+      <div class="eng-hdr-title">Form Generation Engine</div>
+      <div class="eng-hdr-sub">Climate + Landscape + Sustainability → Optimal Massing, Orientation & Facade</div>
+    </div>
+  </div>
+
+  <div class="info" style="border-color:#c9a84c50">
+    <strong>Core Philosophy:</strong> You don't design the building — you design the <em>rules</em> that generate the building.
+    Climate informs form. Landscape informs microclimate. Sustainability validates performance.
+    <strong style="color:var(--c5)">Form is a result, not a starting point.</strong>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c5)"></div><div class="sh-title" style="color:var(--c5)">Form Inputs</div></div></div>
+      <div class="gv">
+        <div class="grid2">
+          <div class="fld"><span class="lbl">Plot Width (m)</span><input id="fm-w" type="number" value="15" oninput="formCalc()"></div>
+          <div class="fld"><span class="lbl">Plot Depth (m)</span><input id="fm-d" type="number" value="20" oninput="formCalc()"></div>
+        </div>
+        <div class="grid2">
+          <div class="fld"><span class="lbl">FAR / Floor Area Ratio</span><input id="fm-far" type="number" value="2.0" step="0.1" oninput="formCalc()"></div>
+          <div class="fld"><span class="lbl">Max Floors</span><input id="fm-floors" type="number" value="3" oninput="formCalc()"></div>
+        </div>
+        <div class="fld"><span class="lbl">Building Type</span>
+          <select id="fm-type" onchange="formCalc()">
+            <option value="residential">Residential</option>
+            <option value="commercial">Commercial</option>
+            <option value="institutional">Institutional</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Shape Preference</span>
+          <select id="fm-shape" onchange="formCalc()">
+            <option value="rect">Rectangle — Most Efficient</option>
+            <option value="L">L-Shape — Good for Corner Plots</option>
+            <option value="U">U-Shape — Courtyard Option</option>
+            <option value="compact">Compact Square — Max Efficiency</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Climate Zone</span>
+          <select id="fm-climate" onchange="formCalc()">
+            <option value="hot-dry">Hot Dry — Deep overhangs, thick walls</option>
+            <option value="hot-humid" selected>Hot Humid — Cross ventilation priority</option>
+            <option value="composite">Composite — Balanced approach</option>
+            <option value="temperate">Temperate — Max solar gain</option>
+          </select>
+        </div>
+        <div class="fld"><span class="lbl">Window-Wall Ratio Target</span>
+          <select id="fm-wwr" onchange="formCalc()">
+            <option value="20">20% — Minimal (hot dry)</option>
+            <option value="30" selected>30% — Moderate (hot humid)</option>
+            <option value="40">40% — Standard</option>
+            <option value="50">50% — Well glazed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="gv">
+      <div class="card accent-c5">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c5)"></div><div class="sh-title" style="color:var(--c5)">Generated Form — Plan View</div></div></div>
+        <canvas id="form-canvas" width="280" height="240"></canvas>
+        <div id="form-legend" style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.7"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Output -->
+  <div class="card accent-c5">
+    <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c5)"></div><div class="sh-title" style="color:var(--c5)">Form Generation Output Sheet</div></div></div>
+    <div class="grid3" id="form-output"></div>
+  </div>
+
+  <!-- Facade Strategy -->
+  <div class="card dark">
+    <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--amber)"></div><div class="sh-title" style="color:var(--amber)">Facade Strategy by Orientation</div></div></div>
+    <div id="facade-strategy"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     EPW DATA GUIDE
+═══════════════════════════════════════ -->
+<div class="tab-panel" id="tab-epw">
+  <div class="eng-hdr" style="background:linear-gradient(135deg,#88888808,transparent);border-color:#88888830;color:var(--muted)">
+    <div class="eng-hdr-icon">📡</div>
+    <div>
+      <div class="eng-hdr-title" style="color:var(--tx)">EPW Climate Data Guide</div>
+      <div class="eng-hdr-sub">How to download, extract and use EnergyPlus Weather files</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="gv">
+      <div class="card">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--c1)"></div><div class="sh-title" style="color:var(--c1)">Step 1 — Download EPW Files</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="strategy-card">
+            <div class="strategy-icon" style="background:#c9a84c18">🌐</div>
+            <div>
+              <div class="strategy-title">Primary Source — One Building</div>
+              <div class="strategy-desc">
+                <strong style="color:var(--g)">https://climate.onebuilding.org/</strong><br>
+                Navigate: WMO Region 2 → Asia → India → Tamil Nadu<br>
+                Download: IND_TN_Coimbatore.433010_TMYx.epw
+              </div>
+            </div>
+          </div>
+          <div class="strategy-card">
+            <div class="strategy-icon" style="background:#6495c418">🗺</div>
+            <div>
+              <div class="strategy-title">Visual Map Interface — Ladybug</div>
+              <div class="strategy-desc">
+                <strong style="color:var(--blue)">https://www.ladybug.tools/epwmap/</strong><br>
+                Click on India on the map → select nearest city → Download EPW
+              </div>
+            </div>
+          </div>
+          <div class="strategy-card">
+            <div class="strategy-icon" style="background:#4caf7a18">⚡</div>
+            <div>
+              <div class="strategy-title">EnergyPlus Official</div>
+              <div class="strategy-desc">
+                <strong style="color:var(--green)">https://energyplus.net/weather</strong><br>
+                Search by city name. Includes TMY (Typical Meteorological Year) data.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--blue)"></div><div class="sh-title" style="color:var(--blue)">Step 2 — Cities Pre-loaded in This Engine</div></div></div>
+        <table class="tbl">
+          <thead><tr><th>City</th><th>Lat</th><th>Lon</th><th>Avg Temp</th><th>Humidity</th><th>Wind</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Coimbatore</strong></td><td>11.0°N</td><td>76.9°E</td><td>27°C</td><td>68%</td><td>3.2 m/s SW</td></tr>
+            <tr><td>Chennai</td><td>13.1°N</td><td>80.3°E</td><td>29°C</td><td>73%</td><td>4.1 m/s NE</td></tr>
+            <tr><td>Madurai</td><td>9.9°N</td><td>78.1°E</td><td>30°C</td><td>65%</td><td>3.0 m/s SW</td></tr>
+            <tr><td>Trichy</td><td>10.8°N</td><td>78.7°E</td><td>29°C</td><td>67%</td><td>2.8 m/s SW</td></tr>
+            <tr><td>Bangalore</td><td>12.9°N</td><td>77.6°E</td><td>23°C</td><td>60%</td><td>2.5 m/s E</td></tr>
+            <tr><td>Mumbai</td><td>19.1°N</td><td>72.9°E</td><td>28°C</td><td>76%</td><td>4.8 m/s SW</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="gv">
+      <div class="card">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--green)"></div><div class="sh-title" style="color:var(--green)">Step 3 — What's Inside an EPW File</div></div></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px">8,760 rows — one per hour of the year. Key columns used by this engine:</div>
+        <table class="tbl">
+          <thead><tr><th>Column</th><th>Data</th><th>Used For</th></tr></thead>
+          <tbody>
+            <tr><td>Dry Bulb Temp</td><td>°C</td><td>Thermal comfort, cooling load</td></tr>
+            <tr><td>Dew Point</td><td>°C</td><td>Humidity analysis</td></tr>
+            <tr><td>Relative Humidity</td><td>%</td><td>Ventilation strategy</td></tr>
+            <tr><td>Wind Direction</td><td>0–360°</td><td>Wind rose, orientation</td></tr>
+            <tr><td>Wind Speed</td><td>m/s</td><td>Natural ventilation potential</td></tr>
+            <tr><td>Global Horiz Radiation</td><td>Wh/m²</td><td>Solar gain, PV sizing</td></tr>
+            <tr><td>Direct Normal Radiation</td><td>Wh/m²</td><td>Shading design</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--amber)"></div><div class="sh-title" style="color:var(--amber)">Step 4 — Free Tools to Visualise EPW</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="strategy-card">
+            <div class="strategy-icon" style="background:#e0a85518">🌡</div>
+            <div>
+              <div class="strategy-title">Climate Consultant 6.0 (Free)</div>
+              <div class="strategy-desc">Windows app. Generates sun path, wind wheel, psychrometric chart from EPW.<br><strong style="color:var(--amber)">Download: energy-design-tools.aud.ucla.edu</strong></div>
+            </div>
+          </div>
+          <div class="strategy-card">
+            <div class="strategy-icon" style="background:#9b7bb818">🦗</div>
+            <div>
+              <div class="strategy-title">Ladybug Tools (Grasshopper + Rhino)</div>
+              <div class="strategy-desc">Full parametric climate analysis. Requires Rhino 6+.<br><strong style="color:var(--violet)">ladybug.tools</strong></div>
+            </div>
+          </div>
+          <div class="strategy-card">
+            <div class="strategy-icon" style="background:#4caf7a18">🌍</div>
+            <div>
+              <div class="strategy-title">CBE Clima (Browser — No install)</div>
+              <div class="strategy-desc">Upload EPW in browser. Instant charts.<br><strong style="color:var(--green)">clima.cbe.berkeley.edu</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ═══ CITY DATA ═══
+var CITIES={
+  coimbatore:{name:"Coimbatore",lat:11.0,lon:76.9,temp:27,tmax:36,tmin:20,hum:68,wind:3.2,winddir:"SW",rain:660,solar:5.8,climate:"hot-humid"},
+  chennai:{name:"Chennai",lat:13.1,lon:80.3,temp:29,tmax:40,tmin:20,hum:73,wind:4.1,winddir:"NE",rain:1400,solar:5.5,climate:"hot-humid"},
+  madurai:{name:"Madurai",lat:9.9,lon:78.1,temp:30,tmax:40,tmin:22,hum:65,wind:3.0,winddir:"SW",rain:850,solar:5.9,climate:"hot-dry"},
+  trichy:{name:"Trichy",lat:10.8,lon:78.7,temp:29,tmax:39,tmin:21,hum:67,wind:2.8,winddir:"SW",rain:840,solar:5.7,climate:"hot-dry"},
+  bangalore:{name:"Bangalore",lat:12.9,lon:77.6,temp:23,tmax:34,tmin:15,hum:60,wind:2.5,winddir:"E",rain:980,solar:5.4,climate:"composite"},
+  mumbai:{name:"Mumbai",lat:19.1,lon:72.9,temp:28,tmax:35,tmin:20,hum:76,wind:4.8,winddir:"SW",rain:2200,solar:5.2,climate:"hot-humid"}
+};
+
+var TREE_DB=[
+  {name:"Neem",latin:"Azadirachta indica",h_min:12,h_max:18,canopy:10,root:"wide",water:"low",growth:"fast",type:"shade",region:"all",soil:["red","black","sandy","clay","alluvial"],desc:"Fast-growing, insect-repelling, excellent shade. Deep roots — keep 4m from foundation."},
+  {name:"Peepal",latin:"Ficus religiosa",h_min:15,h_max:25,canopy:15,root:"very wide",water:"low",growth:"fast",type:"shade",region:"all",soil:["red","black","alluvial"],desc:"Sacred tree, massive shade, very deep spreading roots. Min 6m from any structure."},
+  {name:"Gulmohar",latin:"Delonix regia",h_min:9,h_max:12,canopy:12,root:"moderate",water:"medium",growth:"fast",type:"shade",region:"all",soil:["red","sandy","alluvial"],desc:"Umbrella canopy, flame red flowers. Excellent west-side shade. Non-invasive roots."},
+  {name:"Tamarind",latin:"Tamarindus indica",h_min:12,h_max:20,canopy:10,root:"moderate",water:"low",growth:"slow",type:"shade",region:"all",soil:["red","black","sandy","alluvial"],desc:"Dense shade, fruiting. Moderate root system. Good for courtyards at 5m clearance."},
+  {name:"Rain Tree",latin:"Samanea saman",h_min:15,h_max:25,canopy:20,root:"wide",water:"medium",growth:"fast",type:"shade",region:"all",soil:["red","alluvial"],desc:"Widest canopy of all Indian shade trees. Excellent for large plots. Keep 8m from structure."},
+  {name:"Ashoka",latin:"Saraca asoca",h_min:9,h_max:12,canopy:4,root:"narrow",water:"medium",growth:"medium",type:"boundary",region:"all",soil:["red","black","alluvial"],desc:"Narrow columnar form. Excellent boundary plant. Sacred tree. Root-safe near walls."},
+  {name:"Polyalthia",latin:"Polyalthia longifolia",h_min:7,h_max:10,canopy:3,root:"narrow",water:"low",growth:"medium",type:"boundary",region:"all",soil:["red","black","sandy","alluvial"],desc:"Conical, narrow. Noise-reducing boundary tree. Very safe near foundations. Min 1.5m."},
+  {name:"Coconut",latin:"Cocos nucifera",h_min:15,h_max:30,canopy:6,root:"moderate",water:"high",growth:"medium",type:"coastal",region:"coastal",soil:["sandy","alluvial"],desc:"Coastal and South Indian staple. Moderate root spread. Keep 5m from building."},
+  {name:"Mango",latin:"Mangifera indica",h_min:10,h_max:15,canopy:10,root:"wide",water:"medium",growth:"medium",type:"fruiting",region:"all",soil:["red","black","alluvial"],desc:"Excellent dense shade + fruit yield. Spreading roots. Keep 5m from foundation."},
+  {name:"Bamboo",latin:"Bambusoideae spp.",h_min:6,h_max:15,canopy:3,root:"shallow",water:"medium",growth:"very fast",type:"boundary",region:"all",soil:["red","sandy","alluvial"],desc:"Fast screen/boundary plant. Clumping varieties safe near structures. Wind buffer."},
+  {name:"Teak",latin:"Tectona grandis",h_min:20,h_max:35,canopy:8,root:"deep",water:"medium",growth:"slow",type:"timber",region:"all",soil:["red","black"],desc:"Valuable timber tree, moderate shade. Deep taproot — relatively foundation safe at 4m."},
+  {name:"Areca Palm",latin:"Dypsis lutescens",h_min:6,h_max:9,canopy:3,root:"shallow",water:"medium",growth:"medium",type:"boundary",region:"all",soil:["sandy","alluvial","red"],desc:"Ornamental cluster palm. Very shallow roots — safe near walls. Excellent wind filter."},
+  {name:"Indian Laburnum",latin:"Cassia fistula",h_min:6,h_max:9,canopy:6,root:"moderate",water:"low",growth:"medium",type:"ornamental",region:"all",soil:["red","sandy","alluvial"],desc:"Golden shower tree. Spectacular flowering. Safe root system at 3m clearance."},
+  {name:"Banyan",latin:"Ficus benghalensis",h_min:20,h_max:30,canopy:30,root:"very wide",water:"low",growth:"slow",type:"shade",region:"all",soil:["red","black","alluvial"],desc:"Largest canopy. Heritage tree. NEVER plant near structures. For large open spaces only."},
+  {name:"Jamun",latin:"Syzygium cumini",h_min:10,h_max:15,canopy:8,root:"moderate",water:"medium",growth:"medium",type:"fruiting",region:"all",soil:["red","black","alluvial"],desc:"Dense shade + fruiting (black plum). Non-invasive roots. Good at 4m from foundation."},
+  {name:"Jackfruit",latin:"Artocarpus heterophyllus",h_min:8,h_max:15,canopy:8,root:"moderate",water:"medium",growth:"medium",type:"fruiting",region:"all",soil:["red","alluvial"],desc:"Largest tree fruit. Dense canopy. Keep 5m from structure. Great food security tree."},
+  {name:"Flamboyant/Spathodea",latin:"Spathodea campanulata",h_min:12,h_max:18,canopy:10,root:"moderate",water:"medium",growth:"fast",type:"ornamental",region:"all",soil:["red","sandy","alluvial"],desc:"Brilliant red/orange flowers. Good shade. Relatively root-safe at 4m."},
+  {name:"Bamboo (Clumping)",latin:"Bambusa multiplex",h_min:4,h_max:8,canopy:2,root:"clump",water:"low",growth:"fast",type:"boundary",region:"all",soil:["red","sandy","alluvial","clay","black"],desc:"Clumping bamboo — root system stays in compact clump. Excellent wall-side screen."},
+  {name:"Moringa",latin:"Moringa oleifera",h_min:5,h_max:10,canopy:4,root:"narrow",water:"low",growth:"very fast",type:"fruiting",region:"all",soil:["red","sandy","alluvial","clay","black"],desc:"Superfood drumstick tree. Drought tolerant. Tap root — very safe near any structure."},
+  {name:"Indian Tulip",latin:"Thespesia populnea",h_min:6,h_max:12,canopy:6,root:"moderate",water:"medium",growth:"medium",type:"shade",region:"coastal",soil:["sandy","alluvial"],desc:"Coastal tree, good wind and salt tolerance. Dense shade. Good at 3m from structure."}
+];
+
+function $(id){return document.getElementById(id);}
+function N(id,d){var v=parseFloat($(id)?$(id).value:d);return isNaN(v)?d:v;}
+function V(id){return $(id)?$(id).value:"";}
+
+// ═══ TABS ═══
+document.querySelectorAll(".tab").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active");});
+    document.querySelectorAll(".tab-panel").forEach(function(x){x.classList.remove("active");});
+    b.classList.add("active");
+    $("tab-"+b.dataset.tab).classList.add("active");
+  });
+});
+
+// ═══ LOAD CITY ═══
+function loadCity(){
+  var c=CITIES[V("cl-city")];
+  if(!c)return;
+  $("cl-lat").value=c.lat;$("cl-lon").value=c.lon;
+  $("cl-temp").value=c.temp;$("cl-tmax").value=c.tmax;
+  $("cl-hum").value=c.hum;$("cl-wind").value=c.wind;
+  $("cl-rain").value=c.rain;$("cl-solar").value=c.solar;
+  // Set wind direction
+  var wd=$("cl-winddir");
+  for(var i=0;i<wd.options.length;i++){
+    if(wd.options[i].value===c.winddir){wd.selectedIndex=i;break;}
+  }
+  climateCalc();
+}
+
+// ═══ ENGINE 1 — CLIMATE ═══
+function climateCalc(){
+  var temp=N("cl-temp",27),tmax=N("cl-tmax",36);
+  var hum=N("cl-hum",68),wind=N("cl-wind",3.2);
+  var rain=N("cl-rain",660),solar=N("cl-solar",5.8);
+  var winddir=V("cl-winddir")||"SW";
+
+  // Comfort assessment
+  var comfort=temp<=28&&hum<=60?"Comfortable":temp<=32&&hum<=70?"Warm — Manageable":temp<=36?"Hot — Passive strategies needed":"Very Hot — Active cooling required";
+  var comfortColor=temp<=28?"#4caf7a":temp<=32?"#c9a84c":temp<=36?"#e0a855":"#cf6679";
+
+  // Stats
+  $("cl-stats").innerHTML=[
+    {l:"Climate Zone",v:temp>28?"Hot Humid":"Composite",s:"",c:"#e8883a"},
+    {l:"Comfort Level",v:temp<=28?"Good":temp<=32?"Moderate":"Critical",s:comfort.split("—")[0],c:comfortColor},
+    {l:"Solar Potential",v:solar>5?"Excellent":"Good",s:solar+" kWh/m²/day",c:"#c9a84c"},
+    {l:"Wind Potential",v:wind>2?"Usable":"Low",s:wind+" m/s "+winddir,c:"#60aad8"},
+    {l:"Rain Harvest",v:rain>1000?"High":rain>500?"Medium":"Low",s:rain+" mm/yr",c:"#60aad8"}
+  ].map(function(s){
+    return '<div class="stat"><div class="stat-lbl">'+s.l+'</div><div class="stat-val" style="font-size:15px;color:'+s.c+'">'+s.v+'</div><div class="stat-sub">'+s.s+'</div></div>';
+  }).join("");
+
+  // IF-THEN Rules
+  var rules=[];
+  if(temp>30)rules.push({cond:"Temp > 30°C",act:"<strong>Shading</strong> on East, West, South. <strong>Deep overhangs</strong> ≥ 1.2m. Avoid west-facing glazing."});
+  if(hum>70)rules.push({cond:"Humidity > 70%",act:"<strong>Cross ventilation</strong> mandatory. <strong>Avoid sealed spaces.</strong> Use louvres and jaalis."});
+  if(hum<50)rules.push({cond:"Humidity < 50%",act:"<strong>Thermal mass</strong> walls recommended. <strong>Courtyards</strong> for evaporative cooling."});
+  if(wind>2)rules.push({cond:"Wind > 2 m/s",act:"<strong>Orient openings</strong> to capture prevailing "+winddir+" wind. Stack ventilation possible."});
+  if(solar>5)rules.push({cond:"Solar > 5 kWh/m²",act:"<strong>Solar PV viable.</strong> South-facing roof at 10–15° tilt. Shading on south façade."});
+  if(rain>800)rules.push({cond:"Rain > 800mm/yr",act:"<strong>Rainwater harvesting</strong> highly viable. Size sump for 3 months' demand."});
+  if(tmax>38)rules.push({cond:"Max Temp > 38°C",act:"<strong>Cool roof</strong> treatment essential. Roof insulation min 75mm. Reflective coating."});
+
+  $("cl-rules").innerHTML=rules.map(function(r){
+    return '<div class="rule-row"><span class="rule-if">IF '+r.cond+'</span><span class="rule-then">→ '+r.act+'</span></div>';
+  }).join("") || '<div style="color:var(--muted);font-size:12px;padding:10px">All parameters within comfortable range.</div>';
+
+  // Recommendations
+  var orien=winddir==="SW"||winddir==="S"?"South-South-East (160–170°)":winddir==="NE"?"North-East facing entry, South facing rooms":"East orientation for morning sun capture";
+  var wwr=hum>70?"25–30% — Openable louvred windows":"30–35% — Fixed shading + operable panels";
+  var shading=tmax>38?"1.5m overhang (summer sun angle ~70°)":tmax>34?"1.2m overhang":"0.9m overhang sufficient";
+
+  $("cl-recs").innerHTML=[
+    {icon:"🧭",t:"Ideal Orientation",d:orien,c:"var(--c1)"},
+    {icon:"🪟",t:"Window-Wall Ratio",d:wwr,c:"var(--blue)"},
+    {icon:"☂",t:"Shading Depth",d:shading,c:"var(--amber)"},
+    {icon:"💨",t:"Ventilation Strategy",d:wind>2?"Cross ventilation — openings on "+winddir+" and opposite side":"Stack ventilation — high-level exhaust openings",c:"var(--teal)"},
+    {icon:"🏗",t:"Wall Strategy",d:hum<55?"Thick thermal mass (280mm brick/RCC)":"Lightweight cavity wall + insulation",c:"var(--violet)"},
+    {icon:"☀",t:"Solar Strategy",d:solar>5?"PV viable — South-facing at 11–15° tilt. Est. "+Math.round(N("cl-solar",5.8)*N("su-solar",40)*0.2)+"+ kWh/month":"Ensure proper shading — solar gain is high",c:"var(--g)"}
+  ].map(function(r){
+    return '<div class="strategy-card"><div class="strategy-icon" style="background:'+r.c+'18">'+r.icon+'</div><div><div class="strategy-title">'+r.t+'</div><div class="strategy-desc">'+r.d+'</div></div></div>';
+  }).join("");
+
+  // Output sheet
+  var outputs=[
+    {l:"Orientation",v:orien.split("(")[0],c:"var(--c1)"},
+    {l:"WWR",v:wwr.split("—")[0],c:"var(--blue)"},
+    {l:"Overhang",v:shading.split(" ")[0],c:"var(--amber)"},
+    {l:"Ventilation",v:wind>2?"Cross":"Stack",c:"var(--teal)"},
+    {l:"Roof Type",v:tmax>36?"Cool Roof":"Insulated",c:"var(--violet)"},
+    {l:"Wall Type",v:hum<55?"Thermal Mass":"Cavity",c:"var(--muted)"}
+  ];
+  $("cl-output").innerHTML=outputs.map(function(o){
+    return '<div class="stat"><div class="stat-lbl">'+o.l+'</div><div class="stat-val" style="font-size:14px;color:'+o.c+'">'+o.v+'</div></div>';
+  }).join("");
+
+  drawSunPath();
+  drawWindRose(winddir,wind);
+}
+
+function drawSunPath(){
+  var canvas=$("sun-path-canvas");
+  if(!canvas)return;
+  var ctx=canvas.getContext("2d");
+  var W=canvas.width,H=canvas.height;
+  var cx=W/2,cy=H/2-10,r=90;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.fillStyle="#0d0d10";ctx.fillRect(0,0,W,H);
+
+  // Compass circles
+  ctx.strokeStyle="#2a2a35";ctx.lineWidth=1;
+  [1,0.75,0.5,0.25].forEach(function(f){
+    ctx.beginPath();ctx.arc(cx,cy,r*f,0,Math.PI*2);ctx.stroke();
+  });
+
+  // Compass lines
+  for(var a=0;a<360;a+=30){
+    var rad=a*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(cx+r*0.95*Math.sin(rad),cy-r*0.95*Math.cos(rad));
+    ctx.lineTo(cx+r*Math.sin(rad),cy-r*Math.cos(rad));ctx.stroke();
+  }
+
+  // Sun arc — south-facing arc (hot humid south India)
+  // Summer solstice arc (wider, higher in sky)
+  ctx.beginPath();
+  for(var ang=-100;ang<=100;ang+=2){
+    var rad2=ang*Math.PI/180;
+    var dist=r*0.72*(1-Math.abs(ang)/180*0.3);
+    var x=cx+dist*Math.sin(rad2);
+    var y=cy-dist*Math.cos(rad2)+20;
+    ang===-100?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle="#e8883a60";ctx.lineWidth=18;ctx.lineCap="round";ctx.stroke();
+  ctx.beginPath();
+  for(var ang=-100;ang<=100;ang+=2){
+    var rad2=ang*Math.PI/180;
+    var dist=r*0.72*(1-Math.abs(ang)/180*0.3);
+    var x=cx+dist*Math.sin(rad2);
+    var y=cy-dist*Math.cos(rad2)+20;
+    ang===-100?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle="#c9a84c";ctx.lineWidth=3;ctx.stroke();
+
+  // Winter arc (narrower)
+  ctx.beginPath();
+  for(var ang=-70;ang<=70;ang+=2){
+    var rad2=ang*Math.PI/180;
+    var dist=r*0.55*(1-Math.abs(ang)/160*0.2);
+    var x=cx+dist*Math.sin(rad2);
+    var y=cy-dist*Math.cos(rad2)+35;
+    ang===-70?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle="#e8883a40";ctx.lineWidth=2;ctx.stroke();
+
+  // Labels
+  ctx.fillStyle="#888890";ctx.font="11px DM Sans";ctx.textAlign="center";
+  ctx.fillText("N",cx,cy-r-8);
+  ctx.fillText("S",cx,cy+r+14);
+  ctx.textAlign="right";ctx.fillText("W",cx-r-6,cy+4);
+  ctx.textAlign="left";ctx.fillText("E",cx+r+6,cy+4);
+
+  // Sun icons
+  function sunIcon(x,y,col){
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
+    for(var i=0;i<8;i++){
+      var a=i*Math.PI/4;
+      ctx.beginPath();ctx.moveTo(x+7*Math.cos(a),y+7*Math.sin(a));
+      ctx.lineTo(x+10*Math.cos(a),y+10*Math.sin(a));
+      ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();
+    }
+  }
+  sunIcon(cx+r*0.85,cy+20,"#e8883a");
+  sunIcon(cx-r*0.85,cy+20,"#e0a855");
+  sunIcon(cx,cy+r*0.3+30,"#c9a84c");
+}
+
+function drawWindRose(winddir,windspeed){
+  var canvas=$("wind-rose-canvas");
+  if(!canvas)return;
+  var ctx=canvas.getContext("2d");
+  var W=canvas.width,H=canvas.height;
+  var cx=W/2,cy=H/2,r=85;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#0d0d10";ctx.fillRect(0,0,W,H);
+
+  var dirs=["N","NE","E","SE","S","SW","W","NW"];
+  var dirDeg={"N":0,"NE":45,"E":90,"SE":135,"S":180,"SW":225,"W":270,"NW":315};
+
+  // Base distribution centered on prevailing wind
+  var baseFreq={"N":4,"NE":5,"E":6,"SE":7,"S":8,"SW":12,"W":8,"NW":5};
+  // Boost prevailing direction
+  if(baseFreq[winddir])baseFreq[winddir]=14;
+
+  var colors=["#2a52be","#4488cc","#5aaa88","#88cc44","#ccdd44"];
+  ctx.strokeStyle="#2a2a35";ctx.lineWidth=0.5;
+  [0.25,0.5,0.75,1].forEach(function(f){
+    ctx.beginPath();ctx.arc(cx,cy,r*f,0,Math.PI*2);ctx.stroke();
+  });
+
+  dirs.forEach(function(d,i){
+    var angle=(dirDeg[d]-90)*Math.PI/180;
+    var freq=baseFreq[d]||5;
+    var barW=Math.PI/8*0.7;
+    var len=r*(freq/14);
+
+    // Draw petals
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,len,angle-barW/2,angle+barW/2);
+    ctx.closePath();
+    var col=d===winddir?"#c9a84c":freq>10?"#e8883a":freq>7?"#4caf7a":"#6495c4";
+    ctx.fillStyle=col+"cc";ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();
+
+    // Label
+    ctx.fillStyle="#888890";ctx.font="10px DM Sans";ctx.textAlign="center";ctx.textBaseline="middle";
+    var lx=cx+(r+14)*Math.cos(angle);var ly=cy+(r+14)*Math.sin(angle);
+    ctx.fillText(d,lx,ly);
+  });
+
+  // Center
+  ctx.beginPath();ctx.arc(cx,cy,8,0,Math.PI*2);
+  ctx.fillStyle="#1a1a20";ctx.fill();
+  ctx.strokeStyle="#c9a84c";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle="#888890";ctx.font="8px JetBrains Mono";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(Math.round(windspeed),cx,cy);
+}
+
+// ═══ ENGINE 2 — LANDSCAPE ═══
+function landscapeCalc(){
+  var plotW=N("ls-w",15),plotD=N("ls-d",20);
+  var setback=N("ls-setback",3);
+  var plotArea=plotW*plotD;
+  var heat=V("ls-heat")||"W";
+  var water=V("ls-water")||"medium";
+  var purpose=V("ls-purpose")||"shade";
+  var soil=V("ls-soil")||"red";
+
+  // Filter trees
+  var filtered=TREE_DB.filter(function(t){
+    // Water filter
+    if(water==="low"&&t.water==="high")return false;
+    // Soil filter
+    if(!t.soil.includes(soil)&&soil!=="alluvial")return false;
+    // Purpose filter
+    if(purpose==="shade"&&t.type!=="shade"&&t.type!=="fruiting")return false;
+    if(purpose==="boundary"&&t.type!=="boundary")return false;
+    if(purpose==="ornamental"&&t.type!=="ornamental"&&t.type!=="boundary")return false;
+    // Plot size — don't recommend huge canopy on tiny plot
+    if(plotArea<150&&t.canopy>12)return false;
+    if(plotArea<300&&t.canopy>15)return false;
+    return true;
+  }).slice(0,9);
+
+  $("ls-filter-info").textContent=filtered.length+" trees matched for your site parameters";
+
+  $("tree-grid").innerHTML=filtered.map(function(t){
+    var root_safe=t.root==="narrow"||t.root==="clump"||t.root==="shallow";
+    var canopyColor=t.type==="shade"?"var(--c2)":t.type==="boundary"?"var(--blue)":t.type==="fruiting"?"var(--amber)":"var(--violet)";
+    return '<div class="tree-card">'
+      +'<div class="tree-name">'+t.name+'</div>'
+      +'<div class="tree-latin">'+t.latin+'</div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'
+      +'<span class="badge '+(root_safe?"badge-g":"badge-a")+'">'+t.root+' root</span>'
+      +'<span class="badge badge-b">'+t.h_min+'–'+t.h_max+'m</span>'
+      +'<span class="badge badge-v">'+t.canopy+'m canopy</span>'
+      +'</div>'
+      +'<div style="font-size:11px;color:var(--muted);line-height:1.5">'+t.desc+'</div>'
+      +'<div style="margin-top:8px;font-size:10px;color:var(--muted)">Use: <strong style="color:'+canopyColor+'">'+t.type+'</strong> · Water: '+t.water+'</div>'
+      +'</div>';
+  }).join("");
+
+  // Stats
+  var treeCount=Math.floor(plotArea/80);
+  $("ls-stats").innerHTML=[
+    {l:"Trees Recommended",v:treeCount+"",s:"for "+plotArea+"sqm",c:"var(--c2)"},
+    {l:"Foundation Safe Zone",v:setback+"m",s:"min clearance",c:"var(--amber)"},
+    {l:"Shade Coverage",v:Math.min(70,treeCount*15)+"%",s:"at maturity",c:"var(--teal)"},
+    {l:"Temp Reduction",v:"2–4°C",s:"microclimate benefit",c:"var(--c1)"}
+  ].map(function(s){
+    return '<div class="stat"><div class="stat-lbl">'+s.l+'</div><div class="stat-val" style="font-size:15px;color:'+s.c+'">'+s.v+'</div><div class="stat-sub">'+s.s+'</div></div>';
+  }).join("");
+
+  // Logic rules
+  var lrules=[];
+  if(plotArea<200)lrules.push({cond:"Small Plot < 200sqm",act:"<strong>Avoid</strong> Rain Tree, Peepal, Banyan — canopy too wide. Use <strong>columnar trees</strong> (Polyalthia, Areca Palm)."});
+  if(heat==="W"||heat==="SW")lrules.push({cond:"West/SW Heat Problem",act:"Plant <strong>dense shade trees</strong> on West boundary. Gulmohar, Neem or Rain Tree at 3m intervals."});
+  if(soil==="black")lrules.push({cond:"Black Cotton Soil",act:"<strong>Avoid deep-rooted trees</strong> near structure. Black cotton expands with moisture — deep roots worsen cracking."});
+  if(water==="low")lrules.push({cond:"Low Water Availability",act:"Select <strong>drought-tolerant species</strong> — Neem, Moringa, Bamboo, Indian Laburnum. Avoid high-water trees."});
+  lrules.push({cond:"Near Foundation (< "+setback+"m)",act:"<strong>Only</strong> use: Polyalthia, Moringa, Areca Palm, Bamboo (clumping). All others min "+setback+"–6m clearance."});
+  lrules.push({cond:"Roots extend 2–3× canopy",act:"A 10m canopy tree has roots spreading <strong>20–30m</strong>. Plan tree placement accounting for mature size, not sapling size."});
+
+  $("ls-rules").innerHTML=lrules.map(function(r){
+    return '<div class="rule-row"><span class="rule-if">IF '+r.cond+'</span><span class="rule-then" style="margin-left:8px">→ '+r.act+'</span></div>';
+  }).join("");
+
+  drawPlot(plotW,plotD,heat,setback);
+}
+
+function drawPlot(w,d,heat,setback){
+  var canvas=$("plot-canvas");if(!canvas)return;
+  var ctx=canvas.getContext("2d");
+  var CW=280,CH=220;
+  ctx.clearRect(0,0,CW,CH);
+  ctx.fillStyle="#0d0d10";ctx.fillRect(0,0,CW,CH);
+
+  var scale=Math.min((CW-40)/w,(CH-40)/d);
+  var ox=(CW-w*scale)/2,oy=(CH-d*scale)/2;
+
+  // Plot boundary
+  ctx.strokeStyle="#333340";ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+  ctx.strokeRect(ox,oy,w*scale,d*scale);ctx.setLineDash([]);
+
+  // Building footprint (60% of plot)
+  var bw=w*0.6,bd=d*0.55;
+  var bx=ox+(w-bw)/2*scale,by=oy+(d-bd)/2*scale;
+  ctx.fillStyle="#1a1a28";ctx.fillRect(bx,by,bw*scale,bd*scale);
+  ctx.strokeStyle="#c9a84c50";ctx.lineWidth=1;ctx.strokeRect(bx,by,bw*scale,bd*scale);
+  ctx.fillStyle="#c9a84c60";ctx.font="10px DM Sans";ctx.textAlign="center";
+  ctx.fillText("BUILDING",CW/2,CH/2+4);
+
+  // Heat side indicator
+  var heatX=CW/2,heatY=oy-8;
+  if(heat==="W")heatX=ox-8;
+  if(heat==="E")heatX=ox+w*scale+8;
+  if(heat==="S")heatY=oy+d*scale+10;
+
+  // Tree zones on heat side
+  ctx.fillStyle="#4caf7a30";
+  if(heat==="W"||heat==="SW"){
+    ctx.fillRect(ox,oy,setback*scale*0.8,d*scale);
+    ctx.strokeStyle="#4caf7a60";ctx.lineWidth=1;ctx.setLineDash([2,2]);
+    ctx.strokeRect(ox,oy,setback*scale*0.8,d*scale);ctx.setLineDash([]);
+  }
+  if(heat==="S"||heat==="SW"){
+    ctx.fillRect(ox,oy+d*scale-setback*scale*0.8,w*scale,setback*scale*0.8);
+  }
+
+  // Foundation exclusion zone
+  ctx.strokeStyle="#cf667950";ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.strokeRect(bx-setback*scale,by-setback*scale,(bw+setback*2)*scale,(bd+setback*2)*scale);
+  ctx.setLineDash([]);
+
+  // Tree symbols
+  function drawTree(tx,ty,r,col){
+    ctx.beginPath();ctx.arc(tx,ty,r,0,Math.PI*2);
+    ctx.fillStyle=col+"40";ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(tx,ty,2,0,Math.PI*2);ctx.fill();
+  }
+
+  var treeY=oy+d*scale*0.25;
+  drawTree(ox+12,treeY,10,"#4caf7a");
+  drawTree(ox+12,treeY+30,10,"#4caf7a");
+  drawTree(ox+12,treeY+60,10,"#4caf7a");
+
+  // Labels
+  ctx.fillStyle="#555560";ctx.font="9px DM Sans";ctx.textAlign="center";
+  ctx.fillText("N",CW/2,oy-14);
+  ctx.fillText("S",CW/2,oy+d*scale+16);
+  ctx.textAlign="right";ctx.fillText("W",ox-6,CH/2+3);
+  ctx.textAlign="left";ctx.fillText("E",ox+w*scale+6,CH/2+3);
+
+  $("plot-legend").innerHTML=
+    '<span style="color:#4caf7a">■</span> Shade tree zone &nbsp;'
+    +'<span style="color:#cf6679">┄</span> Foundation exclusion ('+setback+'m) &nbsp;'
+    +'<span style="color:#c9a84c">□</span> Building footprint';
+}
+
+// ═══ ENGINE 3 — WATER ═══
+function waterCalc(){
+  var roof=N("wt-roof",120),rain=N("wt-rain",660);
+  var occ=N("wt-occ",5),daily=N("wt-daily",150);
+  var runoff=parseFloat(V("wt-runoff")||"0.85");
+  var greyPct=parseFloat(V("wt-grey")||"0.45");
+
+  var annualHarvest=roof*rain*runoff/1000; // m3
+  var annualDemand=occ*daily*365/1000; // m3
+  var greyReuse=annualDemand*greyPct;
+  var savings=(annualHarvest+greyReuse)/annualDemand*100;
+  var tankMonths=N("wt-tank",10000)/1000/(occ*daily/1000*30);
+
+  $("wt-stats").innerHTML=[
+    {l:"Annual Harvest",v:Math.round(annualHarvest*1000)+"L",s:Math.round(annualHarvest)+"m³/year",c:"var(--c3)"},
+    {l:"Annual Demand",v:Math.round(annualDemand*1000)+"L",s:occ+" people × "+daily+"L/day",c:"var(--muted)"},
+    {l:"Greywater Reuse",v:Math.round(greyReuse*1000)+"L/yr",s:(greyPct*100)+"% of demand",c:"var(--teal)"},
+    {l:"Water Savings",v:Math.min(100,Math.round(savings))+"%",s:"of annual demand",c:savings>60?"var(--green)":savings>30?"var(--amber)":"var(--red)"},
+    {l:"Tank Duration",v:tankMonths.toFixed(1)+" months",s:"storage autonomy",c:"var(--blue)"}
+  ].map(function(s){
+    return '<div class="stat"><div class="stat-lbl">'+s.l+'</div><div class="stat-val" style="font-size:14px;color:'+s.c+'">'+s.v+'</div><div class="stat-sub">'+s.s+'</div></div>';
+  }).join("");
+
+  drawWaterCycle(annualHarvest,greyReuse,annualDemand);
+  hydroCalc();
+}
+
+function drawWaterCycle(harvest,grey,demand){
+  var canvas=$("water-cycle-canvas");if(!canvas)return;
+  var ctx=canvas.getContext("2d");
+  var W=280,H=180;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#0d0d10";ctx.fillRect(0,0,W,H);
+
+  // Nodes
+  var nodes=[
+    {x:140,y:20,label:"Rain",icon:"🌧",col:"#60aad8"},
+    {x:220,y:80,label:"Roof\nCollection",col:"#4aaa9a"},
+    {x:220,y:140,label:"Storage\nTank",col:"#6495c4"},
+    {x:60,y:140,label:"Greywater\nFilter",col:"#9b7bb8"},
+    {x:60,y:80,label:"End\nUse",col:"#c9a84c"}
+  ];
+
+  // Draw arrows
+  function arrow(x1,y1,x2,y2,col){
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();
+    ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    var ang=Math.atan2(y2-y1,x2-x1);
+    ctx.fillStyle=col;ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-8*Math.cos(ang-0.4),y2-8*Math.sin(ang-0.4));
+    ctx.lineTo(x2-8*Math.cos(ang+0.4),y2-8*Math.sin(ang+0.4));
+    ctx.closePath();ctx.fill();
+  }
+
+  arrow(140,30,210,70,"#60aad8");
+  arrow(220,95,220,125,"#4aaa9a");
+  arrow(205,140,80,140,"#6495c4");
+  arrow(60,125,60,95,"#9b7bb8");
+  arrow(60,65,120,30,"#c9a84c");
+
+  // Draw nodes
+  nodes.forEach(function(n){
+    ctx.beginPath();ctx.arc(n.x,n.y,18,0,Math.PI*2);
+    ctx.fillStyle=n.col+"30";ctx.fill();
+    ctx.strokeStyle=n.col;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=n.col;ctx.font="9px DM Sans";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(n.label.split("\n")[0],n.x,n.y-(n.label.includes("\n")?4:0));
+    if(n.label.includes("\n"))ctx.fillText(n.label.split("\n")[1],n.x,n.y+6);
+  });
+
+  // Quantities
+  ctx.fillStyle="#555560";ctx.font="8px JetBrains Mono";ctx.textAlign="center";
+  ctx.fillText(Math.round(harvest)+"m³",180,58);
+  ctx.fillText(Math.round(grey)+"m³",105,155);
+  ctx.fillText(Math.round(demand)+"m³",95,58);
+}
+
+function hydroCalc(){
+  var area=N("hy-area",20),sun=N("hy-sun",6);
+  var loc=V("hy-loc")||"terrace",pref=V("hy-pref")||"any";
+
+  var systems=[
+    {id:"nft",name:"NFT",full:"Nutrient Film Technique",
+     best:["terrace","balcony"],minSun:4,
+     crops:["Lettuce","Spinach","Basil","Mint","Coriander","Strawberry"],
+     yield:"3–5 kg/sqm/month",water:"Saves 90% vs soil",
+     desc:"Thin film of nutrient solution flows over roots. Compact, efficient, low water."},
+    {id:"dwc",name:"DWC",full:"Deep Water Culture",
+     best:["terrace","courtyard","indoor"],minSun:3,
+     crops:["Tomato","Cucumber","Lettuce","Herbs","Kale","Chard"],
+     yield:"4–7 kg/sqm/month",water:"Saves 85% vs soil",
+     desc:"Plants suspended over aerated nutrient solution. Great for fruiting crops."},
+    {id:"media",name:"Media Bed",full:"Media Bed System",
+     best:["terrace","courtyard"],minSun:5,
+     crops:["Tomato","Brinjal","Capsicum","Herbs","Greens","Strawberry"],
+     yield:"3–6 kg/sqm/month",water:"Saves 70% vs soil",
+     desc:"Gravel/coco coir medium. Most forgiving system. Best for beginners."},
+    {id:"aqua",name:"Aquaponics",full:"Fish + Plant System",
+     best:["terrace","courtyard"],minSun:5,
+     crops:["Tilapia+Lettuce","Catfish+Spinach","Goldfish+Herbs","Carp+Tomato"],
+     yield:"Fish + 3–4 kg plants/sqm",water:"Saves 95% vs soil",
+     desc:"Fish waste fertilizes plants. Plants filter water for fish. Closed loop system."}
+  ];
+
+  var recommended=systems.filter(function(s){
+    if(sun<s.minSun)return false;
+    if(pref!=="any"&&s.id!==pref)return false;
+    if(!s.best.includes(loc)&&loc!=="indoor")return s.minSun<=sun;
+    return true;
+  });
+  if(!recommended.length)recommended=[systems[0]];
+  var best=recommended[0];
+
+  var plants_month=area*(parseFloat(best.yield)||4);
+
+  $("hydro-output").innerHTML=
+    '<div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--teal)"></div><div class="sh-title" style="color:var(--teal)">Recommended System</div></div></div>'
+    +'<div style="margin-bottom:12px">'
+    +'<div style="font-size:18px;font-weight:700;color:var(--teal);margin-bottom:4px">'+best.full+'</div>'
+    +'<div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:10px">'+best.desc+'</div>'
+    +'<div class="stat-row">'
+    +'<div class="stat" style="min-width:100px"><div class="stat-lbl">Est. Yield</div><div class="stat-val" style="font-size:13px;color:var(--teal)">'+best.yield+'</div></div>'
+    +'<div class="stat" style="min-width:100px"><div class="stat-lbl">Water Saving</div><div class="stat-val" style="font-size:13px;color:var(--c3)">'+best.water+'</div></div>'
+    +'<div class="stat" style="min-width:100px"><div class="stat-lbl">Min Sunlight</div><div class="stat-val" style="font-size:13px;color:var(--amber)">'+best.minSun+'h/day</div></div>'
+    +'</div></div>';
+
+  $("crop-matrix").innerHTML='<div class="sh"><div class="sh-l"><div class="sh-bar" style="background:var(--green)"></div><div class="sh-title" style="color:var(--green)">Crop Selection for '+area+'sqm</div></div></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:10px">'
+    +best.crops.map(function(c){
+      return '<div class="stat" style="min-width:130px;flex:none"><div class="stat-lbl">Crop</div><div class="stat-val" style="font-size:14px;color:var(--green)">'+c+'</div></div>';
+    }).join("")+'</div>';
+}
+
+// ═══ ENGINE 4 — SUSTAINABILITY ═══
+function sustainCalc(){
+  var area=N("su-area",250);
+  var wall=V("su-wall")||"brick";
+  var roof=V("su-roof")||"rcc";
+  var solar=N("su-solar",40);
+  var rwh=V("su-rwh")||"full";
+  var grey=V("su-grey")||"full";
+  var passive=V("su-passive")||"full";
+
+  // Score components
+  var scores={
+    energy:{label:"Energy Efficiency",score:0,max:30},
+    water:{label:"Water Conservation",score:0,max:25},
+    materials:{label:"Material & Carbon",score:0,max:20},
+    indoor:{label:"Indoor Environment",score:0,max:15},
+    site:{label:"Site & Ecology",score:0,max:10}
+  };
+
+  // Energy
+  var energyScore=0;
+  if(passive==="full")energyScore+=15;else if(passive==="some")energyScore+=8;
+  if(roof==="cool")energyScore+=6;else if(roof==="green")energyScore+=8;else if(roof==="solar")energyScore+=10;
+  if(solar>30)energyScore+=5;else if(solar>10)energyScore+=3;
+  scores.energy.score=Math.min(30,energyScore);
+
+  // Water
+  var waterScore=0;
+  if(rwh==="full")waterScore+=12;else if(rwh==="basic")waterScore+=6;
+  if(grey==="full")waterScore+=10;else if(grey==="partial")waterScore+=5;
+  scores.water.score=Math.min(25,waterScore);
+
+  // Materials
+  var matScore=0;
+  if(wall==="rammed")matScore+=18;else if(wall==="aac")matScore+=14;else if(wall==="flyash")matScore+=12;else matScore+=6;
+  scores.materials.score=Math.min(20,matScore);
+
+  // Indoor
+  var indoorScore=passive==="full"?13:passive==="some"?9:5;
+  scores.indoor.score=indoorScore;
+
+  // Site
+  scores.site.score=8;
+
+  var total=Object.values(scores).reduce(function(a,s){return a+s.score;},0);
+  var maxTotal=Object.values(scores).reduce(function(a,s){return a+s.max;},0);
+  var pct=Math.round(total/maxTotal*100);
+
+  // Draw ring
+  drawSustainRing(pct);
+
+  var ratingLabel=pct>=80?"Platinum / 5-Star":pct>=65?"Gold / 4-Star":pct>=50?"Silver / 3-Star":pct>=35?"Certified / 2-Star":"Below Certified";
+  $("sustain-score-label").textContent=ratingLabel+" — "+total+"/"+maxTotal+" points";
+
+  // Rating badges
+  var griha=pct>=80?"5-Star":pct>=65?"4-Star":pct>=50?"3-Star":"2-Star";
+  var igbc=pct>=80?"Platinum":pct>=65?"Gold":pct>=50?"Silver":"Certified";
+  var leed=pct>=80?"Platinum":pct>=65?"Gold":pct>=50?"Silver":"Certified";
+  $("rating-badges").innerHTML=
+    '<span class="badge badge-g">GRIHA '+griha+'</span>'
+    +'<span class="badge badge-a">IGBC '+igbc+'</span>'
+    +'<span class="badge badge-b">LEED '+leed+'</span>';
+
+  $("su-stats").innerHTML=[
+    {l:"Energy Saving",v:passive==="full"?"30–40%":passive==="some"?"15–20%":"5%",c:"var(--c1)"},
+    {l:"Water Reduction",v:rwh==="full"&&grey==="full"?"55–65%":rwh==="full"?"30–40%":"15%",c:"var(--c3)"},
+    {l:"Carbon Footprint",v:wall==="rammed"?"Very Low":wall==="aac"?"Low":"Standard",c:"var(--c2)"},
+    {l:"Solar Generation",v:Math.round(solar*5.8*0.18*30)+"kWh/mo",c:"var(--amber)"}
+  ].map(function(s){
+    return '<div class="stat"><div class="stat-lbl">'+s.l+'</div><div class="stat-val" style="font-size:14px;color:'+s.c+'">'+s.v+'</div></div>';
+  }).join("");
+
+  // Breakdown
+  $("su-breakdown").innerHTML='<div style="display:flex;flex-direction:column;gap:10px">'
+    +Object.keys(scores).map(function(k){
+      var s=scores[k];var pct2=Math.round(s.score/s.max*100);
+      var col=pct2>=80?"var(--green)":pct2>=60?"var(--amber)":"var(--red)";
+      return '<div>'
+        +'<div style="display:flex;justify-content:space-between;margin-bottom:4px">'
+        +'<span style="font-size:12px;color:var(--tx)">'+s.label+'</span>'
+        +'<span style="font-family:var(--mn);font-size:12px;color:'+col+'">'+s.score+'/'+s.max+' ('+pct2+'%)</span>'
+        +'</div>'
+        +'<div class="prog-wrap"><div class="prog-bar" style="width:'+pct2+'%;background:'+col+'"></div></div>'
+        +'</div>';
+    }).join("")+'</div>';
+
+  // Frameworks
+  var frameworks=[
+    {name:"GRIHA",full:"Green Rating for Integrated Habitat Assessment",country:"India",body:"TERI / MoEF",points:"100 pts · 1–5 Stars",url:"grihaindia.org",col:"var(--green)",key:"Best for residential. Mandatory for Govt buildings >500sqm."},
+    {name:"IGBC",full:"Indian Green Building Council",country:"India",body:"CII",points:"110 pts · Certified–Platinum",url:"igbc.in",col:"var(--amber)",key:"Covers homes, offices, factories. Strong industry adoption."},
+    {name:"LEED",full:"Leadership in Energy and Environmental Design",country:"Global",body:"USGBC",points:"110 pts · Certified–Platinum",url:"usgbc.org/leed",col:"var(--blue)",key:"Global standard. Good for export-oriented or premium projects."},
+    {name:"WELL",full:"WELL Building Standard",country:"Global",body:"IWBI",points:"100 pts · Silver–Platinum",url:"wellcertified.com",col:"var(--violet)",key:"Focus on occupant health and wellness. Premium/institutional."},
+    {name:"BEE Star",full:"Bureau of Energy Efficiency Star Rating",country:"India",body:"BEE MoP",points:"1–5 Stars",url:"beeindia.gov.in",col:"var(--c1)",key:"Mandatory for commercial buildings above 500sqm in India."},
+    {name:"ECBC",full:"Energy Conservation Building Code",country:"India",body:"BEE / State",points:"Compliant → Super",url:"beeindia.gov.in/ecbc",col:"var(--teal)",key:"Building code compliance. Required in regulated states."}
+  ];
+
+  $("su-frameworks").innerHTML=frameworks.map(function(f){
+    return '<div class="stat" style="min-width:180px;border-color:'+f.col+'30;background:transparent">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">'
+      +'<span style="font-size:16px;font-weight:800;color:'+f.col+'">'+f.name+'</span>'
+      +'<span class="badge badge-b">'+f.country+'</span>'
+      +'</div>'
+      +'<div style="font-size:10px;color:var(--tx);margin-bottom:4px">'+f.full+'</div>'
+      +'<div style="font-size:10px;color:var(--muted);margin-bottom:4px">'+f.body+' · '+f.points+'</div>'
+      +'<div style="font-size:11px;color:var(--muted);line-height:1.5">'+f.key+'</div>'
+      +'</div>';
+  }).join("");
+}
+
+function drawSustainRing(pct){
+  var canvas=$("sustain-ring");if(!canvas)return;
+  var ctx=canvas.getContext("2d");
+  var W=200,H=200,cx=100,cy=100,r=75;
+  ctx.clearRect(0,0,W,H);
+
+  // Background ring
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle="#1a1a20";ctx.lineWidth=16;ctx.stroke();
+
+  // Score arc
+  var col=pct>=80?"#4caf7a":pct>=65?"#c9a84c":pct>=50?"#e0a855":"#cf6679";
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+pct/100*Math.PI*2);
+  ctx.strokeStyle=col;ctx.lineWidth=16;ctx.lineCap="round";ctx.stroke();
+
+  // Center text
+  ctx.fillStyle=col;ctx.font="bold 32px JetBrains Mono";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(pct,cx,cy-8);
+  ctx.fillStyle="#888890";ctx.font="11px DM Sans";
+  ctx.fillText("/ 100",cx,cy+16);
+}
+
+// ═══ ENGINE 5 — FORM ═══
+function formCalc(){
+  var pw=N("fm-w",15),pd=N("fm-d",20);
+  var far=N("fm-far",2.0),floors=N("fm-floors",3);
+  var shape=V("fm-shape")||"rect";
+  var climate=V("fm-climate")||"hot-humid";
+  var wwr=N("fm-wwr",30);
+  var type=V("fm-type")||"residential";
+
+  var plotArea=pw*pd;
+  var maxBUA=plotArea*far;
+  var floorPlate=maxBUA/floors;
+  var coverage=floorPlate/plotArea*100;
+
+  // Orientation — South India hot humid → long axis E-W, openings facing S and N
+  var orientation=climate==="hot-humid"?"Align long axis East-West (±15°). Minimize East & West exposure.":
+    climate==="hot-dry"?"South-facing courtyard. Compact form. Minimize exposed surface area.":
+    climate==="temperate"?"South-facing primary facade for solar gain. Open plan.":
+    "Balanced orientation — consider seasonal sun path.";
+
+  // Shading
+  var shadingDepth=climate==="hot-dry"?1.5:climate==="hot-humid"?1.2:0.9;
+
+  // Outputs
+  var outputs=[
+    {l:"Plot Area",v:plotArea+"m²",c:"var(--muted)"},
+    {l:"Max BUA (FAR "+far+")",v:Math.round(maxBUA)+"m²",c:"var(--c5)"},
+    {l:"Floor Plate",v:Math.round(floorPlate)+"m²",c:"var(--g)"},
+    {l:"Coverage",v:Math.round(coverage)+"%",c:coverage<60?"var(--green)":coverage<75?"var(--amber)":"var(--red)"},
+    {l:"Long Axis",v:"East-West",c:"var(--c1)"},
+    {l:"Orientation",v:climate==="hot-humid"?"160–170° (SSE)":"180° (South)",c:"var(--c1)"},
+    {l:"WWR — South",v:wwr+"%",c:"var(--blue)"},
+    {l:"WWR — North",v:wwr+"%",c:"var(--blue)"},
+    {l:"WWR — East",v:Math.round(wwr*0.6)+"%",c:"var(--amber)"},
+    {l:"WWR — West",v:Math.round(wwr*0.4)+"%",c:"var(--red)"},
+    {l:"Overhang Depth",v:shadingDepth+"m",c:"var(--amber)"},
+    {l:"Shape Efficiency",v:shape==="rect"?"95/100":shape==="compact"?"98/100":shape==="L"?"85/100":"80/100",c:"var(--green)"}
+  ];
+
+  $("form-output").innerHTML=outputs.map(function(o){
+    return '<div class="stat"><div class="stat-lbl">'+o.l+'</div><div class="stat-val" style="font-size:14px;color:'+o.c+'">'+o.v+'</div></div>';
+  }).join("");
+
+  // Facade strategy
+  var facadeData=[
+    {dir:"North",strategy:"Primary living spaces — diffused daylight. Maximum operable windows. No direct heat gain.",wwr:wwr+"%",shading:"Minimal — 0.3m sill",col:"var(--blue)"},
+    {dir:"South",strategy:"Secondary rooms. Shading essential. Low-e glass or deep overhangs.",wwr:wwr+"%",shading:shadingDepth+"m overhang",col:"var(--c1)"},
+    {dir:"East",strategy:"Morning sun — acceptable. Bedrooms benefit. Controlled glazing.",wwr:Math.round(wwr*0.6)+"%",shading:"0.6m overhang + vertical fins",col:"var(--amber)"},
+    {dir:"West",strategy:"Maximum heat gain. AVOID large openings. Dense landscape buffer essential.",wwr:Math.round(wwr*0.4)+"%",shading:"Deep fins + landscape trees",col:"var(--red)"}
+  ];
+
+  $("facade-strategy").innerHTML='<table class="tbl"><thead><tr><th>Facade</th><th>WWR</th><th>Shading</th><th>Strategy</th></tr></thead><tbody>'
+    +facadeData.map(function(f){
+      return '<tr>'
+        +'<td><strong style="color:'+f.col+'">'+f.dir+'</strong></td>'
+        +'<td class="r">'+f.wwr+'</td>'
+        +'<td>'+f.shading+'</td>'
+        +'<td style="color:var(--muted);font-size:11px">'+f.strategy+'</td>'
+        +'</tr>';
+    }).join("")+'</tbody></table>';
+
+  drawForm(pw,pd,shape,floorPlate,coverage);
+}
+
+function drawForm(pw,pd,shape,fp,cov){
+  var canvas=$("form-canvas");if(!canvas)return;
+  var ctx=canvas.getContext("2d");
+  var CW=280,CH=240;
+  ctx.clearRect(0,0,CW,CH);
+  ctx.fillStyle="#0d0d10";ctx.fillRect(0,0,CW,CH);
+
+  var scale=Math.min((CW-60)/pw,(CH-60)/pd);
+  var ox=(CW-pw*scale)/2,oy=(CH-pd*scale)/2;
+
+  // Plot boundary
+  ctx.strokeStyle="#252530";ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.strokeRect(ox,oy,pw*scale,pd*scale);ctx.setLineDash([]);
+
+  // Building form
+  ctx.fillStyle="#1e1e28";
+  var bw,bd,bx,by;
+  if(shape==="rect"){
+    bw=pw*0.65;bd=pd*0.6;
+    bx=ox+(pw-bw)/2*scale;by=oy+(pd-bd)/2*scale;
+    ctx.fillRect(bx,by,bw*scale,bd*scale);
+    ctx.strokeStyle="#c9a84c80";ctx.lineWidth=1.5;ctx.strokeRect(bx,by,bw*scale,bd*scale);
+  } else if(shape==="L"){
+    bw=pw*0.65;bd=pd*0.6;
+    bx=ox+(pw-bw)/2*scale;by=oy+(pd-bd)/2*scale;
+    ctx.fillRect(bx,by,bw*scale,bd*scale*0.6);
+    ctx.fillRect(bx,by+bd*scale*0.6-0.01,bw*scale*0.5,bd*scale*0.4);
+    ctx.strokeStyle="#c9a84c80";ctx.lineWidth=1.5;
+    ctx.strokeRect(bx,by,bw*scale,bd*scale*0.6);
+    ctx.strokeRect(bx,by+bd*scale*0.6,bw*scale*0.5,bd*scale*0.4);
+  } else if(shape==="U"){
+    bw=pw*0.65;bd=pd*0.6;
+    bx=ox+(pw-bw)/2*scale;by=oy+(pd-bd)/2*scale;
+    ctx.fillRect(bx,by,bw*scale,bd*scale*0.35);
+    ctx.fillRect(bx,by+bd*scale*0.35,bw*scale*0.3,bd*scale*0.65);
+    ctx.fillRect(bx+bw*scale*0.7,by+bd*scale*0.35,bw*scale*0.3,bd*scale*0.65);
+    ctx.strokeStyle="#c9a84c80";ctx.lineWidth=1.5;
+    [
+      [bx,by,bw*scale,bd*scale*0.35],
+      [bx,by+bd*scale*0.35,bw*scale*0.3,bd*scale*0.65],
+      [bx+bw*scale*0.7,by+bd*scale*0.35,bw*scale*0.3,bd*scale*0.65]
+    ].forEach(function(r){ctx.strokeRect(r[0],r[1],r[2],r[3]);});
+  } else {
+    bw=pw*0.55;bd=pd*0.55;
+    bx=ox+(pw-bw)/2*scale;by=oy+(pd-bd)/2*scale;
+    ctx.fillRect(bx,by,bw*scale,bd*scale);
+    ctx.strokeStyle="#c9a84c80";ctx.lineWidth=1.5;ctx.strokeRect(bx,by,bw*scale,bd*scale);
+  }
+
+  // North arrow
+  ctx.fillStyle="#888890";ctx.font="11px DM Sans";ctx.textAlign="center";
+  ctx.fillText("N",CW/2,16);
+  ctx.beginPath();ctx.moveTo(CW/2,20);ctx.lineTo(CW/2,30);
+  ctx.strokeStyle="#c9a84c";ctx.lineWidth=1.5;ctx.stroke();
+
+  // Coverage label
+  ctx.fillStyle="#c9a84c80";ctx.font="10px DM Sans";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(Math.round(cov)+"% coverage",CW/2,CH-12);
+
+  $("form-legend").innerHTML='Plot: '+pw+'m × '+pd+'m &nbsp;·&nbsp; Floor Plate: '+Math.round(fp)+'m² &nbsp;·&nbsp; Long axis: East-West';
+}
+
+// ═══ PRINT ═══
+function doPrint(){
+  var city=V("cl-city")||"coimbatore";
+  var cityData=CITIES[city]||CITIES.coimbatore;
+  var date=new Date().toLocaleDateString("en-IN");
+
+  var html="<!DOCTYPE html><html><head><meta charset='UTF-8'>"
+    +"<title>Design Intelligence Report — i3D Studio</title>"
+    +"<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;color:#111;background:#fff;padding:28px;font-size:11px;max-width:210mm;margin:0 auto}"
+    +".hdr{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:3px solid #c9a84c;margin-bottom:22px}"
+    +".logo{font-family:Georgia,serif;font-size:22px;font-weight:700}.logo-sub{font-size:9px;color:#888;letter-spacing:0.12em;text-transform:uppercase}"
+    +".meta{text-align:right;font-size:10px;color:#666}"
+    +".sec{font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#c9a84c;margin:18px 0 6px;border-bottom:1px solid #eee;padding-bottom:4px}"
+    +"table{width:100%;border-collapse:collapse;margin:8px 0}th{background:#f5f0e8;padding:6px 8px;font-size:9px;font-weight:700;text-align:left;border-bottom:2px solid #c9a84c}"
+    +"td{padding:4px 8px;border-bottom:1px solid #eee;font-size:11px}.r{text-align:right}"
+    +".grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0}"
+    +".card{background:#fafafa;border:1px solid #eee;border-radius:6px;padding:12px}"
+    +".footer{border-top:1px solid #ddd;padding-top:10px;margin-top:24px;font-size:8px;color:#ccc;display:flex;justify-content:space-between}"
+    +"@page{size:A4;margin:12mm}</style></head><body>"
+    +"<div class='hdr'><div><div class='logo'>i3d Studio</div><div class='logo-sub'>Parametric Design Intelligence Report</div></div>"
+    +"<div class='meta'>Location: "+cityData.name+"<br>Prepared: "+date+"<br>i3d Studio, Coimbatore</div></div>"
+    +"<div class='sec'>1. Climate Intelligence — "+cityData.name+"</div>"
+    +"<table><tr><th>Parameter</th><th>Value</th><th>Parameter</th><th>Value</th></tr>"
+    +"<tr><td>Avg Temperature</td><td>"+cityData.temp+"°C</td><td>Max Temperature</td><td>"+cityData.tmax+"°C</td></tr>"
+    +"<tr><td>Humidity</td><td>"+cityData.hum+"%</td><td>Wind Speed</td><td>"+cityData.wind+" m/s "+cityData.winddir+"</td></tr>"
+    +"<tr><td>Annual Rainfall</td><td>"+cityData.rain+" mm</td><td>Solar Radiation</td><td>"+cityData.solar+" kWh/m²/day</td></tr></table>"
+    +"<div class='sec'>2. Design Recommendations</div>"
+    +"<table><tr><th>Item</th><th>Recommendation</th></tr>"
+    +"<tr><td>Ideal Orientation</td><td>"+(cityData.winddir==="SW"?"South-South-East 160–170°":"East facing, South facing rooms")+"</td></tr>"
+    +"<tr><td>Window-Wall Ratio</td><td>"+(cityData.hum>70?"25–30% — Openable louvred windows":"30–35% — Fixed shading + operable panels")+"</td></tr>"
+    +"<tr><td>Overhang Depth</td><td>"+(cityData.tmax>38?"1.5m":cityData.tmax>34?"1.2m":"0.9m")+" at window sill level</td></tr>"
+    +"<tr><td>Ventilation</td><td>"+(cityData.wind>2?"Cross ventilation — openings on "+cityData.winddir+" and opposite side":"Stack ventilation recommended")+"</td></tr>"
+    +"<tr><td>Wall Strategy</td><td>"+(cityData.hum<55?"Thick thermal mass 280mm brick":"Lightweight cavity wall + 50mm insulation")+"</td></tr>"
+    +"<tr><td>Roof Strategy</td><td>"+(cityData.tmax>36?"Cool roof + 75mm insulation mandatory":"Insulated RCC with waterproofing")+"</td></tr></table>"
+    +"<div class='sec'>3. Water + Energy Potential</div>"
+    +"<div class='grid2'>"
+    +"<div class='card'><strong>Rainwater Harvesting</strong><br>Annual harvest potential: "+Math.round(120*cityData.rain*0.85/1000*1000)+"L<br>Based on 120sqm roof at 85% efficiency</div>"
+    +"<div class='card'><strong>Solar PV Potential</strong><br>40sqm roof: ~"+Math.round(40*cityData.solar*0.18*30)+" kWh/month<br>At 18% panel efficiency</div>"
+    +"</div>"
+    +"<div class='sec'>4. Passive Design Strategies</div>"
+    +"<table><tr><th>#</th><th>Strategy</th><th>Impact</th></tr>"
+    +"<tr><td>1</td><td>Optimal building orientation (E-W long axis)</td><td>15–20% cooling load reduction</td></tr>"
+    +"<tr><td>2</td><td>Deep overhangs on South & West facades</td><td>Prevents 70% direct solar gain</td></tr>"
+    +"<tr><td>3</td><td>Cross ventilation through prevailing "+cityData.winddir+" wind</td><td>Reduces indoor temp by 3–5°C</td></tr>"
+    +"<tr><td>4</td><td>Dense shade trees on West boundary</td><td>Microclimate cooling 2–4°C</td></tr>"
+    +"<tr><td>5</td><td>Cool/Green roof treatment</td><td>Reduces roof surface temp by 15–20°C</td></tr></table>"
+    +"<div class='sec'>5. Green Rating Eligibility (Preliminary)</div>"
+    +"<table><tr><th>Rating System</th><th>Body</th><th>Applicable</th><th>Est. Level</th></tr>"
+    +"<tr><td>GRIHA</td><td>TERI / MoEF</td><td>All buildings</td><td>3–4 Star with passive design</td></tr>"
+    +"<tr><td>IGBC Green Homes</td><td>CII</td><td>Residential</td><td>Gold with solar + RWH</td></tr>"
+    +"<tr><td>LEED BD+C</td><td>USGBC</td><td>Commercial/Premium</td><td>Silver with full passive</td></tr></table>"
+    +"<div style='margin-top:14px;padding:10px;background:#fdf8ee;border-radius:5px;font-size:10px;color:#888'>Disclaimer: This is a preliminary design intelligence report. Full simulation using EPW data, CFD analysis and energy modeling required for detailed performance verification. Prepared by i3D Studio, Coimbatore.</div>"
+    +"<div class='footer'><span>i3D Design Intelligence Engine — i3D Studio, Coimbatore</span><span>"+date+"</span></div>"
+    +"</body></html>";
+
+  var win=window.open("","_blank","width=900,height=700");
+  if(!win){alert("Allow popups to export report.");return;}
+  win.document.write(html);win.document.close();win.focus();
+  setTimeout(function(){win.print();},500);
+}
+
+// ═══ INIT ═══
+loadCity();
+landscapeCalc();
+waterCalc();
+sustainCalc();
+formCalc();
+</script>
+</body>
+</html>
